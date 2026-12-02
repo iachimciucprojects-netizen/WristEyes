@@ -13,7 +13,7 @@ Let Claude, Cursor or any AI assistant read your heart rate, buzz your wrist and
 </p>
 
 <p align="center">
-  <img src="assets/face.gif" width="240" alt="The WristEyes face: tap it, ears pop out, it listens and answers">
+  <img src="assets/face.gif" width="240" alt="The WristEyes face: tap it, it listens and answers">
   &nbsp;&nbsp;
   <img src="assets/demo.gif" width="240" alt="Claude greets you, reads your pulse and compass on the watch">
 </p>
@@ -32,7 +32,7 @@ over your home Wi-Fi, with nothing in the cloud.
 - 🫀 **Read sensors**: heart rate, steps, pressure and altitude, compass, light, on-wrist, motion
 - 📳 **Reach you**: vibrate, notify, show big text on screen, speak out loud
 - 🤖 **Works with AI**: a ready MCP server for Claude Code, Claude Desktop, Cursor and others
-- 👀 **A face that's alive**: eyes blink and look around, ears pop out when it listens, it talks back
+- 👀 **A face that's alive**: big glossy blue eyes on black blink and look around, a blue ring pulses while it listens, it talks back
 - 🎤 **Offline voice assistant** on the watch, English and Russian: pulse, steps, timers, compass, weather…
 - 🙋 **Knows you**: asks your name once, says good morning, good evening and good night at the right time
 - 🔒 **Local only**: plain HTTP on your LAN with a token, no accounts, no tracking

@@ -3,6 +3,8 @@ package com.wristeyes
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.LinearGradient
+import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RadialGradient
@@ -17,7 +19,7 @@ import kotlin.math.sin
 import kotlin.random.Random
 
 /**
- * The WristEyes character: two big eyes that blink, look around and react.
+ * The WristEyes character: two big glossy blue eyes on black that blink, look around and react.
  * Everything is drawn on a Canvas and eased toward targets every frame,
  * so state changes always animate smoothly.
  */
@@ -47,155 +49,150 @@ class EyesView(context: Context) : View(context) {
     private var blinkStart = -1L
     private var nextWander = 0L
 
-    private val lavender = Color.rgb(237, 233, 254)
-    private val ink = Color.rgb(30, 27, 75)
-    private val accent = Color.rgb(139, 124, 255)
+    private val pale = Color.rgb(205, 228, 250)
+    private val accent = Color.rgb(90, 170, 240)
 
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeCap = Paint.Cap.ROUND
     }
-    private val glow = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val sclera = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val lidShade = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val iris = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val shaderMatrix = Matrix()
     private val rect = RectF()
     private val path = Path()
+
+    // Eye geometry, set in onSizeChanged.
+    private var s = 1f
+    private var eyeW = 1f
+    private var eyeH = 1f
+    private var eyeDx = 1f
+    private var eyeCy = 1f
+    private var irisR = 1f
 
     init {
         setBackgroundColor(Color.BLACK)
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
-        val r = min(w, h) / 2f
-        glow.shader = RadialGradient(w / 2f, h * 0.44f, r * 1.05f,
-            intArrayOf(Color.rgb(46, 34, 110), Color.rgb(20, 15, 50), Color.BLACK),
+        s = min(w, h).toFloat()
+        eyeW = s * 0.33f
+        eyeH = s * 0.38f
+        eyeDx = s * 0.168f
+        eyeCy = h * 0.46f
+        irisR = eyeW * 0.39f
+        // Shaders are built around (0,0) and moved with a matrix every frame.
+        sclera.shader = RadialGradient(-eyeW * 0.12f, -eyeH * 0.18f, eyeH * 0.62f,
+            intArrayOf(Color.WHITE, Color.rgb(232, 238, 246), Color.rgb(178, 198, 224)),
             floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP)
+        lidShade.shader = LinearGradient(0f, -eyeH / 2, 0f, -eyeH * 0.1f,
+            Color.argb(90, 10, 20, 40), Color.TRANSPARENT, Shader.TileMode.CLAMP)
+        iris.shader = RadialGradient(0f, irisR * 0.1f, irisR,
+            intArrayOf(Color.rgb(160, 215, 245), Color.rgb(84, 156, 220),
+                Color.rgb(40, 92, 168), Color.rgb(18, 44, 96)),
+            floatArrayOf(0f, 0.45f, 0.82f, 1f), Shader.TileMode.CLAMP)
     }
 
     override fun onDraw(canvas: Canvas) {
         val now = SystemClock.uptimeMillis()
         update(now)
 
-        val w = width.toFloat()
-        val h = height.toFloat()
-        val s = min(w, h)
-        val cx = w / 2f
-        val cy = h * 0.42f
+        val cx = width / 2f
+        val cy = eyeCy
 
-        canvas.drawRect(0f, 0f, w, h, glow)
-
-        // Listening pulse ring.
+        // Listening: a soft blue ring pulses around the eyes.
         if (ears > 0.05f) {
             val t = ((now - moodSince) % 1400) / 1400f
             stroke.color = accent
-            stroke.alpha = ((1 - t) * 120 * ears).toInt()
+            stroke.alpha = ((1 - t) * 140 * ears).toInt()
             stroke.strokeWidth = s * 0.012f
-            canvas.drawCircle(cx, cy, s * (0.30f + 0.12f * t), stroke)
+            canvas.drawCircle(width / 2f, height / 2f, s * (0.40f + 0.08f * t), stroke)
             stroke.alpha = 255
         }
 
-        drawEars(canvas, cx, cy, s, now)
+        drawEye(canvas, cx - eyeDx, cy, left = true)
+        drawEye(canvas, cx + eyeDx, cy, left = false)
 
-        val eyeW = s * 0.17f
-        val eyeH = s * 0.21f
-        val gap = s * 0.115f
-        drawEye(canvas, cx - gap - eyeW / 2, cy, eyeW, eyeH, left = true)
-        drawEye(canvas, cx + gap + eyeW / 2, cy, eyeW, eyeH, left = false)
-
-        drawMouth(canvas, cx, cy + s * 0.2f, s, now)
-
-        if (mood == Mood.THINKING) drawDots(canvas, cx, cy + s * 0.2f, s, now)
+        val below = cy + eyeH / 2 + s * 0.07f
+        drawMouth(canvas, cx, below, s, now)
+        if (mood == Mood.THINKING) drawDots(canvas, cx, below, s, now)
         if (mood == Mood.CONFUSED) {
             fill.color = accent
             fill.textSize = s * 0.12f
             fill.textAlign = Paint.Align.CENTER
-            canvas.drawText("?", cx + s * 0.27f, cy - s * 0.13f, fill)
+            canvas.drawText("?", cx + s * 0.36f, cy - eyeH * 0.45f, fill)
         }
 
         postInvalidateOnAnimation()
     }
 
-    /** Draws one eye centered at (cxEye, cy). */
-    private fun drawEye(c: Canvas, cxEye: Float, cy: Float, ew: Float, eh: Float, left: Boolean) {
-
+    /** One glossy cartoon eye centered at (ex, cy). */
+    private fun drawEye(c: Canvas, ex: Float, cy: Float, left: Boolean) {
         var open = openness
-        if (mood == Mood.SLEEPY) open = min(open, 0.35f)
-        if (mood == Mood.CONFUSED && left) open *= (1 - 0.45f * squint)
-        val hNow = max(eh * open, eh * 0.06f)
+        if (mood == Mood.SLEEPY) open = min(open, 0.4f)
+        if (mood == Mood.CONFUSED && left) open *= (1 - 0.4f * squint)
 
         if (happy > 0.5f) {
-            // ^ ^ eyes
-            stroke.color = lavender
-            stroke.strokeWidth = ew * 0.22f
+            // Smiling ^ ^ eyes.
+            stroke.color = pale
+            stroke.strokeWidth = eyeW * 0.16f
             path.reset()
-            path.moveTo(cxEye - ew * 0.45f, cy + eh * 0.12f)
-            path.quadTo(cxEye, cy - eh * 0.55f, cxEye + ew * 0.45f, cy + eh * 0.12f)
+            path.moveTo(ex - eyeW * 0.42f, cy + eyeH * 0.08f)
+            path.quadTo(ex, cy - eyeH * 0.42f, ex + eyeW * 0.42f, cy + eyeH * 0.08f)
             c.drawPath(path, stroke)
             return
         }
 
-        fill.color = lavender
-        rect.set(cxEye - ew / 2, cy - hNow / 2, cxEye + ew / 2, cy + hNow / 2)
-        c.drawRoundRect(rect, ew / 2, min(ew, hNow) / 2, fill)
+        // Blink: the eye closes from the top, the lower edge stays put.
+        val hNow = max(eyeH * open, eyeH * 0.05f)
+        val bottom = cy + eyeH / 2
+        val top = bottom - hNow
+        rect.set(ex - eyeW / 2, top, ex + eyeW / 2, bottom)
 
-        if (open > 0.25f) {
-            val pr = ew * 0.30f * pupilScale
-            val px = cxEye + lookX * ew * 0.22f
-            val py = cy + lookY * hNow * 0.22f
-            c.save()
-            c.clipRect(rect)
-            fill.color = ink
-            c.drawCircle(px, py, pr, fill)
-            fill.color = Color.WHITE
-            c.drawCircle(px - pr * 0.35f, py - pr * 0.4f, pr * 0.32f, fill)
-            c.restore()
-        }
-    }
+        shaderMatrix.setTranslate(ex, cy)
+        sclera.shader.setLocalMatrix(shaderMatrix)
+        c.drawOval(rect, sclera)
 
-    private fun drawEars(c: Canvas, cx: Float, cy: Float, s: Float, now: Long) {
-        if (ears < 0.02f) return
-        val wiggle = sin((now - moodSince) / 160.0).toFloat() * 0.06f * ears
-        val r = s * 0.075f * ears
-        val dx = s * 0.36f
-        fill.color = accent
-        fill.alpha = (255 * ears).toInt()
-        for (side in listOf(-1f, 1f)) {
-            val ex = cx + side * (dx + wiggle * s * 0.1f)
-            rect.set(ex - r * 0.8f, cy - r * 1.3f, ex + r * 0.8f, cy + r * 1.3f)
-            c.drawOval(rect, fill)
-            fill.color = ink
-            rect.inset(r * 0.35f, r * 0.45f)
-            c.drawOval(rect, fill)
-            fill.color = accent
-        }
+        if (open < 0.2f) return
+        c.save()
+        path.reset()
+        path.addOval(rect, Path.Direction.CW)
+        c.clipPath(path)
+
+        val px = ex + lookX * eyeW * 0.2f
+        val py = cy + eyeH * 0.04f + lookY * eyeH * 0.16f
+        val ir = irisR
+        shaderMatrix.setTranslate(px, py)
+        iris.shader.setLocalMatrix(shaderMatrix)
+        c.drawCircle(px, py, ir, iris)
+
+        fill.color = Color.rgb(8, 14, 30)
+        c.drawCircle(px, py, ir * 0.44f * pupilScale, fill)
+
+        // Shine.
+        fill.color = Color.WHITE
+        c.drawCircle(px - ir * 0.30f, py - ir * 0.36f, ir * 0.22f, fill)
+        fill.alpha = 150
+        c.drawCircle(px + ir * 0.30f, py + ir * 0.30f, ir * 0.08f, fill)
         fill.alpha = 255
+
+        // Soft shadow under the upper lid.
+        shaderMatrix.setTranslate(ex, top + eyeH / 2)
+        lidShade.shader.setLocalMatrix(shaderMatrix)
+        c.drawRect(rect, lidShade)
+        c.restore()
     }
 
     private fun drawMouth(c: Canvas, cx: Float, my: Float, s: Float, now: Long) {
-        stroke.color = lavender
-        stroke.strokeWidth = s * 0.018f
-        when {
-            mood == Mood.THINKING -> {}
-            mouth > 0.05f -> {
-                fill.color = lavender
-                val mw = s * 0.07f
-                val mh = s * 0.012f + s * 0.06f * mouth
-                rect.set(cx - mw / 2, my - mh / 2, cx + mw / 2, my + mh / 2)
-                c.drawRoundRect(rect, mw / 2, mh / 2, fill)
-                fill.color = ink
-                rect.inset(mw * 0.2f, mh * 0.25f)
-                if (mh > s * 0.03f) c.drawRoundRect(rect, mw / 2, mh / 2, fill)
-            }
-            mood == Mood.CONFUSED || mood == Mood.SLEEPY -> {
-                c.drawLine(cx - s * 0.04f, my, cx + s * 0.04f, my, stroke)
-            }
-            else -> {
-                val smile = if (happy > 0.3f) s * 0.045f else s * 0.025f
-                path.reset()
-                path.moveTo(cx - s * 0.05f, my - smile / 3)
-                path.quadTo(cx, my + smile, cx + s * 0.05f, my - smile / 3)
-                c.drawPath(path, stroke)
-            }
-        }
+        // No mouth at rest (just the eyes); a small one appears while speaking.
+        if (mouth <= 0.05f || mood == Mood.THINKING) return
+        val mw = s * 0.08f
+        val mh = s * 0.014f + s * 0.06f * mouth
+        fill.color = pale
+        rect.set(cx - mw / 2, my - mh / 2, cx + mw / 2, my + mh / 2)
+        c.drawRoundRect(rect, mw / 2, mh / 2, fill)
     }
 
     private fun drawDots(c: Canvas, cx: Float, my: Float, s: Float, now: Long) {
