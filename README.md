@@ -40,13 +40,15 @@ over your home Wi-Fi, with nothing in the cloud.
 
 ## Try it in 2 minutes
 
-**1. Install the watch app.** Turn on *Wireless debugging* on the watch
-(Settings → Developer options), then:
+**1. Install the watch app.** [**⬇ Download wristeyes-0.5.0.apk**](https://github.com/iachimciucprojects-netizen/WristEyes/releases/latest/download/wristeyes-0.5.0.apk)
+(22 MB). Turn on *Wireless debugging* on the watch (Settings → Developer options), then:
 
 ```bash
 adb connect <watch-ip>:<port>
-adb install wristeyes-0.4.0.apk        # from the Releases page
+adb install -r wristeyes-0.5.0.apk
 ```
+
+No computer? Install the APK from your phone with an app such as Wear Installer or Bugjaeger.
 
 Open **WristEyes** on the watch and allow the permissions. Tap the face: the first time it downloads
 its voice (~45 MB over Wi-Fi) and asks your name. **Long-press the face** for settings: your name,
