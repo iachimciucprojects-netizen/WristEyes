@@ -63,7 +63,7 @@ class AssistantActivity : Activity(), RecognitionListener {
                 topMargin = (size * 0.10).toInt(); leftMargin = (size * 0.2).toInt(); rightMargin = leftMargin
             })
             addView(answer, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM).apply {
-                bottomMargin = (size * 0.09).toInt(); leftMargin = (size * 0.15).toInt(); rightMargin = leftMargin
+                bottomMargin = (size * 0.16).toInt(); leftMargin = (size * 0.13).toInt(); rightMargin = leftMargin
             })
         })
         show("", tapHint)

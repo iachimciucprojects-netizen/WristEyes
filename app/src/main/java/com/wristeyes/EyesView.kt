@@ -63,6 +63,7 @@ class EyesView(context: Context) : View(context) {
     private val shaderMatrix = Matrix()
     private val rect = RectF()
     private val path = Path()
+    private val lidPath = Path()
 
     // Eye geometry, set in onSizeChanged.
     private var s = 1f
@@ -137,28 +138,43 @@ class EyesView(context: Context) : View(context) {
         if (happy > 0.5f) {
             // Smiling ^ ^ eyes.
             stroke.color = pale
-            stroke.strokeWidth = eyeW * 0.16f
+            stroke.strokeWidth = eyeW * 0.13f
             path.reset()
-            path.moveTo(ex - eyeW * 0.42f, cy + eyeH * 0.08f)
-            path.quadTo(ex, cy - eyeH * 0.42f, ex + eyeW * 0.42f, cy + eyeH * 0.08f)
+            path.moveTo(ex - eyeW * 0.34f, cy + eyeH * 0.08f)
+            path.quadTo(ex, cy - eyeH * 0.38f, ex + eyeW * 0.34f, cy + eyeH * 0.08f)
             c.drawPath(path, stroke)
             return
         }
 
-        // Blink: the eye closes from the top, the lower edge stays put.
-        val hNow = max(eyeH * open, eyeH * 0.05f)
+        // Fully (or almost) closed: a soft curved lid line with lashes.
+        if (open < 0.18f) {
+            drawClosed(c, ex, cy)
+            return
+        }
+
+        val top = cy - eyeH / 2
         val bottom = cy + eyeH / 2
-        val top = bottom - hNow
         rect.set(ex - eyeW / 2, top, ex + eyeW / 2, bottom)
 
-        shaderMatrix.setTranslate(ex, cy)
-        sclera.shader.setLocalMatrix(shaderMatrix)
-        c.drawOval(rect, sclera)
-
-        if (open < 0.2f) return
-        c.save()
+        // Visible part of the eye: the oval minus whatever the upper lid covers.
+        val lidY = top + eyeH * (1 - open)
+        val sag = eyeH * 0.07f
         path.reset()
         path.addOval(rect, Path.Direction.CW)
+        if (open < 0.98f) {
+            lidPath.reset()
+            lidPath.moveTo(ex - eyeW, lidY - sag)
+            lidPath.quadTo(ex, lidY + sag, ex + eyeW, lidY - sag)
+            lidPath.lineTo(ex + eyeW, bottom + eyeH)
+            lidPath.lineTo(ex - eyeW, bottom + eyeH)
+            lidPath.close()
+            path.op(lidPath, Path.Op.INTERSECT)
+        }
+        shaderMatrix.setTranslate(ex, cy)
+        sclera.shader.setLocalMatrix(shaderMatrix)
+        c.drawPath(path, sclera)
+
+        c.save()
         c.clipPath(path)
 
         val px = ex + lookX * eyeW * 0.2f
@@ -179,10 +195,46 @@ class EyesView(context: Context) : View(context) {
         fill.alpha = 255
 
         // Soft shadow under the upper lid.
-        shaderMatrix.setTranslate(ex, top + eyeH / 2)
+        shaderMatrix.setTranslate(ex, lidY + eyeH / 2)
         lidShade.shader.setLocalMatrix(shaderMatrix)
         c.drawRect(rect, lidShade)
         c.restore()
+
+        // Edge of the upper lid.
+        if (open < 0.98f) {
+            c.save()
+            path.reset()
+            path.addOval(rect, Path.Direction.CW)
+            c.clipPath(path)
+            stroke.color = pale
+            stroke.strokeWidth = eyeW * 0.05f
+            path.reset()
+            path.moveTo(ex - eyeW, lidY - sag)
+            path.quadTo(ex, lidY + sag, ex + eyeW, lidY - sag)
+            c.drawPath(path, stroke)
+            c.restore()
+        }
+    }
+
+    /** Closed eye: a downward curve with three little lashes. */
+    private fun drawClosed(c: Canvas, ex: Float, cy: Float) {
+        val y = cy + eyeH * 0.12f
+        val hw = eyeW * 0.40f
+        val dip = eyeH * 0.16f
+        stroke.color = pale
+        stroke.strokeWidth = eyeW * 0.09f
+        path.reset()
+        path.moveTo(ex - hw, y)
+        path.quadTo(ex, y + dip * 2, ex + hw, y)
+        c.drawPath(path, stroke)
+        stroke.strokeWidth = eyeW * 0.06f
+        for (i in -1..1) {
+            val t = 0.5f + i * 0.3f                       // position along the curve
+            val lx = ex - hw + 2 * hw * t
+            val ly = y + dip * 2 * 2 * t * (1 - t)        // point on the quad curve
+            val dirX = i * 0.5f
+            c.drawLine(lx, ly, lx + dirX * eyeW * 0.12f, ly + eyeW * 0.14f, stroke)
+        }
     }
 
     private fun drawMouth(c: Canvas, cx: Float, my: Float, s: Float, now: Long) {
