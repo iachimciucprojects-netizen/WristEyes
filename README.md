@@ -1,3 +1,5 @@
+<p align="center"><strong>English</strong> · <a href="README.ru.md">Русский</a></p>
+
 <p align="center"><img src="assets/logo.png" width="150" alt="WristEyes logo"></p>
 
 <h1 align="center">WristEyes</h1>
