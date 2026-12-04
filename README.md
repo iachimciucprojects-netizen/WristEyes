@@ -8,7 +8,7 @@ Let Claude, Cursor or any AI assistant read your heart rate, buzz your wrist and
 <p align="center">
   <a href="https://github.com/iachimciucprojects-netizen/WristEyes/releases/latest"><img src="https://img.shields.io/github/v/release/iachimciucprojects-netizen/WristEyes?label=APK" alt="Latest APK"></a>
   <img src="https://img.shields.io/badge/Wear%20OS-3%2B-4285F4?logo=wearos&logoColor=white" alt="Wear OS 3+">
-  <img src="https://img.shields.io/badge/MCP-ready-6C63FF" alt="MCP ready">
+  <img src="https://img.shields.io/badge/MCP-ready-E8A54B" alt="MCP ready">
   <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT license">
 </p>
 
@@ -32,7 +32,7 @@ over your home Wi-Fi, with nothing in the cloud.
 - 🫀 **Read sensors**: heart rate, steps, pressure and altitude, compass, light, on-wrist, motion
 - 📳 **Reach you**: vibrate, notify, show big text on screen, speak out loud
 - 🤖 **Works with AI**: a ready MCP server for Claude Code, Claude Desktop, Cursor and others
-- 👀 **A face that's alive**: big glossy blue eyes on black blink with real eyelids, close with lashes and look around, a blue ring pulses while it listens, it talks back
+- 👀 **A face that's alive**: big glossy amber-and-sage eyes on black blink with real eyelids, close with lashes and look around, an amber ring pulses while it listens, it talks back
 - 🎤 **Offline voice assistant** on the watch, English and Russian: pulse, steps, timers, compass, weather…
 - 🙋 **Knows you**: asks your name once, says good morning, good evening and good night at the right time
 - 🔒 **Local only**: plain HTTP on your LAN with a token, no accounts, no tracking
@@ -40,12 +40,12 @@ over your home Wi-Fi, with nothing in the cloud.
 
 ## Try it in 2 minutes
 
-**1. Install the watch app.** [**⬇ Download wristeyes-0.5.0.apk**](https://github.com/iachimciucprojects-netizen/WristEyes/releases/latest/download/wristeyes-0.5.0.apk)
+**1. Install the watch app.** [**⬇ Download wristeyes-0.5.1.apk**](https://github.com/iachimciucprojects-netizen/WristEyes/releases/latest/download/wristeyes-0.5.1.apk)
 (22 MB). Turn on *Wireless debugging* on the watch (Settings → Developer options), then:
 
 ```bash
 adb connect <watch-ip>:<port>
-adb install -r wristeyes-0.5.0.apk
+adb install -r wristeyes-0.5.1.apk
 ```
 
 No computer? Install the APK from your phone with an app such as Wear Installer or Bugjaeger.
