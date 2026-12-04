@@ -54,7 +54,7 @@ class AssistantActivity : Activity(), RecognitionListener {
                 startActivity(Intent(this@AssistantActivity, MainActivity::class.java)); true
             }
         }
-        heard = caption(13f, Color.rgb(170, 160, 230)).apply { maxLines = 2 }
+        heard = caption(13f, Color.rgb(163, 173, 133)).apply { maxLines = 2 }
         answer = caption(15f, Color.WHITE).apply { setTypeface(typeface, Typeface.BOLD); maxLines = 3 }
 
         setContentView(FrameLayout(this).apply {

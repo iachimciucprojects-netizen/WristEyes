@@ -33,7 +33,7 @@ class MainActivity : Activity() {
             setPadding(pad, (size * 0.12).toInt(), pad, (size * 0.2).toInt())
         }
         column.addView(label(Lang.t("Настройки", "Settings"), 16f, Color.WHITE, bold = true))
-        column.addView(label(Lang.t("Твоё имя", "Your name"), 11f, Color.rgb(150, 140, 220)).apply { setPadding(0, 18, 0, 0) })
+        column.addView(label(Lang.t("Твоё имя", "Your name"), 11f, Color.rgb(163, 173, 133)).apply { setPadding(0, 18, 0, 0) })
         column.addView(EditText(this).apply {
             setText(Owner.name(this@MainActivity))
             hint = Lang.t("нажми, чтобы ввести", "tap to type")
@@ -49,15 +49,15 @@ class MainActivity : Activity() {
             })
         })
         column.addView(label(Lang.t("Для ИИ на компьютере", "For AI on your computer"), 13f, Color.WHITE, bold = true).apply { setPadding(0, 22, 0, 0) })
-        column.addView(label(Lang.t("Адрес", "Address"), 11f, Color.rgb(150, 140, 220)).apply { setPadding(0, 10, 0, 0) })
+        column.addView(label(Lang.t("Адрес", "Address"), 11f, Color.rgb(163, 173, 133)).apply { setPadding(0, 10, 0, 0) })
         address = label("", 14f, Color.WHITE).also { column.addView(it) }
-        column.addView(label(Lang.t("Токен для MCP", "MCP token"), 11f, Color.rgb(150, 140, 220)).apply { setPadding(0, 14, 0, 0) })
-        token = label("", 12f, Color.rgb(200, 200, 210)).apply { setTextIsSelectable(true) }.also { column.addView(it) }
+        column.addView(label(Lang.t("Токен для MCP", "MCP token"), 11f, Color.rgb(163, 173, 133)).apply { setPadding(0, 14, 0, 0) })
+        token = label("", 12f, Color.rgb(222, 218, 202)).apply { setTextIsSelectable(true) }.also { column.addView(it) }
         toggle = label("", 14f, Color.WHITE, bold = true).apply {
             setPadding(0, 22, 0, 22)
             background = GradientDrawable().apply {
                 cornerRadius = 100f
-                setColor(Color.rgb(60, 48, 140))
+                setColor(Color.rgb(32, 35, 26))
             }
             setOnClickListener {
                 if (WatchService.running) WatchService.stop(this@MainActivity) else WatchService.start(this@MainActivity)
@@ -65,11 +65,11 @@ class MainActivity : Activity() {
             }
         }
         column.addView(toggle, LinearLayout.LayoutParams(-1, -2).apply { topMargin = 26 })
-        column.addView(label(Lang.t("👀  Назад", "👀  Back"), 14f, Color.WHITE, bold = true).apply {
+        column.addView(label(Lang.t("👀  Назад", "👀  Back"), 14f, Color.BLACK, bold = true).apply {
             setPadding(0, 22, 0, 22)
             background = GradientDrawable().apply {
                 cornerRadius = 100f
-                setColor(Color.rgb(108, 99, 255))
+                setColor(Color.rgb(232, 165, 75))
             }
             setOnClickListener { backToFace() }
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = 14 })

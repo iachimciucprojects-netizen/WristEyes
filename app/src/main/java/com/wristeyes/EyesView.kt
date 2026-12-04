@@ -49,8 +49,9 @@ class EyesView(context: Context) : View(context) {
     private var blinkStart = -1L
     private var nextWander = 0L
 
-    private val pale = Color.rgb(205, 228, 250)
-    private val accent = Color.rgb(90, 170, 240)
+    // Shared palette of WristEyes, DropBuddy and Air Move: amber and sage on black.
+    private val pale = Color.rgb(238, 235, 221)
+    private val accent = Color.rgb(232, 165, 75)
 
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -86,13 +87,14 @@ class EyesView(context: Context) : View(context) {
         irisR = eyeW * 0.39f
         // Shaders are built around (0,0) and moved with a matrix every frame.
         sclera.shader = RadialGradient(-eyeW * 0.12f, -eyeH * 0.18f, eyeH * 0.62f,
-            intArrayOf(Color.WHITE, Color.rgb(232, 238, 246), Color.rgb(178, 198, 224)),
+            intArrayOf(Color.WHITE, Color.rgb(242, 239, 230), Color.rgb(204, 199, 182)),
             floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP)
         lidShade.shader = LinearGradient(0f, -eyeH / 2, 0f, -eyeH * 0.1f,
-            Color.argb(90, 10, 20, 40), Color.TRANSPARENT, Shader.TileMode.CLAMP)
+            Color.argb(90, 12, 12, 8), Color.TRANSPARENT, Shader.TileMode.CLAMP)
         iris.shader = RadialGradient(0f, irisR * 0.1f, irisR,
-            intArrayOf(Color.rgb(160, 215, 245), Color.rgb(84, 156, 220),
-                Color.rgb(40, 92, 168), Color.rgb(18, 44, 96)),
+            // Amber around the pupil fading into sage, like the author's own eyes.
+            intArrayOf(Color.rgb(246, 196, 112), Color.rgb(222, 152, 62),
+                Color.rgb(146, 156, 112), Color.rgb(52, 58, 40)),
             floatArrayOf(0f, 0.45f, 0.82f, 1f), Shader.TileMode.CLAMP)
     }
 
@@ -103,7 +105,7 @@ class EyesView(context: Context) : View(context) {
         val cx = width / 2f
         val cy = eyeCy
 
-        // Listening: a soft blue ring pulses around the eyes.
+        // Listening: a soft amber ring pulses around the eyes.
         if (ears > 0.05f) {
             val t = ((now - moodSince) % 1400) / 1400f
             stroke.color = accent
@@ -184,7 +186,7 @@ class EyesView(context: Context) : View(context) {
         iris.shader.setLocalMatrix(shaderMatrix)
         c.drawCircle(px, py, ir, iris)
 
-        fill.color = Color.rgb(8, 14, 30)
+        fill.color = Color.rgb(10, 10, 8)
         c.drawCircle(px, py, ir * 0.44f * pupilScale, fill)
 
         // Shine.
